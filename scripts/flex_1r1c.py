@@ -215,20 +215,24 @@ def default_configs():
 # ===========================================================================
 # Kloten aggregates (Section IV design) and the real aggregates (Table V)
 # ===========================================================================
-def kloten_members():
+def kloten_members(K=None, validate=True):
     """Replay ``outputs._kloten_design``'s draw (same seed and order).
 
     Yields (row, split, N, N_hp, H, F, m_pilot) with H the HP rows and F the
-    HP-free homes of each aggregate.
+    HP-free homes of each aggregate. The draw depends only on the pool sizes, so
+    it is the same for a masked pool; the pilot m_h is refitted on ``K`` (the
+    Kloten daily pool, default the unmasked one). With ``validate`` the
+    capacities and pilots are checked against the cached Section IV design.
     """
     import outputs as O
-    Dz = O._kloten_design(); G = Dz['rows']; K = Dz['K']
+    if K is None:
+        K = O._daily_pools(include_wpuq=False)['KLO']
+    G = O._kloten_design()['rows'] if validate else None
     rng = np.random.default_rng(0); nfree = K['free'].shape[0]
     i = 0
-    for s, p in enumerate(Dz['pilots']):
+    for s in range(20):
         A, B = O._pilot_split(len(K['cap']), rng)
-        if not np.array_equal(np.sort(B), np.sort(p['B'])):
-            raise RuntimeError('replay does not reproduce _kloten_design; rebuild it')
+        m = O._pilot_fit(K['T'], K, A)[1]
         for N in O.N_GRID_K:
             for nh in O.NHP_GRID_K:
                 if nh > N:
@@ -236,13 +240,14 @@ def kloten_members():
                 for _ in range(3):
                     H = rng.choice(B, nh, replace=False)
                     F = rng.choice(nfree, N - nh, replace=False) if N > nh else np.array([], int)
-                    if not np.isclose(K['cap'][H].sum(), G.cap.iloc[i]):
+                    if validate and not (np.isclose(K['cap'][H].sum(), G.cap.iloc[i])
+                                         and np.isclose(m, G.m_pilot.iloc[i])):
                         raise RuntimeError('replay does not reproduce _kloten_design; rebuild it')
-                    yield i, s, N, nh, H, F, p['m']
+                    yield i, s, N, nh, H, F, m
                     i += 1
 
 
-def run_kloten(configs=None, all_runs_for=None, limit=None):
+def run_kloten(configs=None, all_runs_for=None, limit=None, validate=True):
     """Oracle vs estimate on the 1260 Kloten aggregates. Returns (long frame, info frame)."""
     import outputs as O
     if configs is None:
@@ -253,7 +258,7 @@ def run_kloten(configs=None, all_runs_for=None, limit=None):
         raise RuntimeError('hourly Kloten series shorter than the daily one')
     out, info = [], []
     t0 = time.time()
-    for i, s, N, nh, H, F, m in kloten_members():
+    for i, s, N, nh, H, F, m in kloten_members(K, validate):
         if limit is not None and i >= limit:
             break
         hp = K['hp'][H].sum(0); net = hp + K['own'][H].sum(0) + K['free'][F].sum(0)
