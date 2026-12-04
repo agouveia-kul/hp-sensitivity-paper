@@ -353,9 +353,9 @@ def main():
     R0, J0 = F.run_real()
     md.append('\n## Real aggregates, estimate / oracle at the default configuration: unmasked → masked\n')
     rr = []
-    for a in J0.agg:
+    for a in J0['agg']:
         def rat(Lx, d):
-            x = Lx[(Lx.agg == a) & (Lx.dl == F.DL_DEFAULT) & (Lx.C == F.C_DEFAULT) & (Lx.band == F.BAND_DEFAULT) & (Lx.bin == 'all')]
+            x = Lx[(Lx['agg'] == a) & (Lx.dl == F.DL_DEFAULT) & (Lx.C == F.C_DEFAULT) & (Lx.band == F.BAND_DEFAULT) & (Lx.bin == 'all')]
             x = x.set_index('run')['E_' + d]
             return x['est'] / x['orc']
         j0, j1 = J0.set_index('agg').loc[a], J1.set_index('agg').loc[a]
