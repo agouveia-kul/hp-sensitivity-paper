@@ -3146,7 +3146,7 @@ def tab_cross():
         'BPA inland':                          'ASHP, DHP, ER',
         'NREL Washington':                     'ASHP, ER',
         'ResStock ASHP -- King WA (mild)':     'ASHP, ER',
-        'Austin Pecan St (real)':              'AC, ER',
+        'Austin Pecan St (real)':              'AC, GF',
         'ResStock ASHP -- Maricopa AZ (hot)':  'ASHP, ER',
     }
     KOPPEN = {   # Koppen-Geiger climate class of each location
@@ -3187,7 +3187,7 @@ def tab_cross():
     body = '\n'.join(row(lab) for lab in order)
     head = 'dataset & TCL tech & $N$ & Climate & ' + ' & '.join(h for h, _, _ in COLS) + r' \\'
     NOTES = (
-        r"Climate: K{\"o}ppen--Geiger class~\cite{beck2018koppen}: Cfb, temperate oceanic; Dfa, Dfb, humid continental; Csb, warm-summer Mediterranean; Cfa, humid subtropical; BWh, hot desert. ASHP, GSHP, WSHP: air-, ground-, water-source HP; DHP: ductless (mini-split) HP; AC: air conditioning; ER: electric resistance heating." "\n"
+        r"Climate: K{\"o}ppen--Geiger class~\cite{beck2018koppen}: Cfb, temperate oceanic; Dfa, Dfb, humid continental; Csb, warm-summer Mediterranean; Cfa, humid subtropical; BWh, hot desert. ASHP, GSHP, WSHP: air-, ground-, water-source HP; DHP: ductless (mini-split) HP; AC: air conditioning; ER: electric resistance heating; GF: gas furnace, of which only the electric blower is metered." "\n"
         r"\par\tnote{a}\,The SF uses the HPs' own draw only: Hennepin excludes the resistance backup, and WA and OR exclude the electric baseboard, furnace or other zonal heating circuits (17 of 22 and 16 of 21 households) that the net load includes.")
     tex = (
         r"\begin{autotable}[%" "\n" + NOTES + "]\n"
